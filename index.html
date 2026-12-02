@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fotos Obras">
+<meta name="theme-color" content="#f3f4f7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Fotos de Obras</title>
+<style>
+:root{
+  --tinta:#0f172a; --tinta2:#334155; --cinza:#64748b; --cinza2:#94a3b8;
+  --fundo:#f3f4f7; --card:#ffffff; --linha:#e7e9ee;
+  --laranja:#ff7a1a; --laranja2:#ff9a3d; --verde:#16a34a; --azul:#2563eb; --vermelho:#e11d48;
+  --raio:22px; --sombra:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+  --topo: env(safe-area-inset-top); --baixo: env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fundo);color:var(--tinta);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+body{overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+.girando svg{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes surge{from{opacity:0}}
+@keyframes sobe{from{transform:translateY(60px);opacity:.6}}
+
+/* Botões redondos */
+.ic{background:#fff;border:0;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;flex:none;color:var(--tinta);box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.ic:active{transform:scale(.94)}
+.ic svg{width:20px;height:20px}
+.vidro{background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.25)}
+.vidro.claro{background:rgba(255,255,255,.85);color:var(--tinta);border-color:rgba(15,23,42,.06)}
+
+/* Cabeçalho da lista */
+.cab{position:sticky;top:0;z-index:20;padding:calc(var(--topo) + 14px) 18px 12px;background:rgba(243,244,247,.86);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
+.cab-linha{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.cab small{display:block;color:var(--cinza);font-size:13px;font-weight:600;margin-bottom:2px}
+.cab h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.8px;line-height:1.05}
+.cab-acoes{display:flex;gap:8px;padding-bottom:2px}
+.busca{margin-top:12px;position:relative}
+.busca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--cinza2)}
+.busca input{width:100%;border:0;border-radius:14px;padding:12px 14px 12px 38px;font-size:16px;outline:none;background:#e6e8ee;color:var(--tinta)}
+.segmento{display:flex;background:#e6e8ee;border-radius:14px;padding:3px;margin-top:12px}
+.segmento button{flex:1;border:0;background:none;border-radius:11px;padding:8px 4px;font-size:14px;font-weight:600;color:var(--cinza)}
+.segmento button.ativo{background:#fff;color:var(--tinta);box-shadow:0 1px 4px rgba(15,23,42,.1)}
+.segmento b{font-weight:600;color:var(--cinza2);margin-left:4px}
+
+/* Avisos */
+.aviso{margin:4px 16px 10px;padding:12px 14px;border-radius:16px;font-size:14px;display:flex;gap:10px;align-items:center;background:#fff3e8;color:#9a3d00}
+.aviso.azul{background:#e8f0ff;color:#1d4ed8}
+.aviso.cinza{background:#e9ebf0;color:var(--tinta2)}
+.aviso span{flex:1;line-height:1.35}
+.aviso > svg{width:20px;height:20px;flex:none}
+.aviso button{border:0;border-radius:12px;padding:8px 14px;background:var(--laranja);color:#fff;font-weight:700;font-size:14px}
+
+/* Cartões das obras */
+.lista{display:grid;gap:14px;padding:4px 16px calc(120px + var(--baixo))}
+@media(min-width:720px){.lista{grid-template-columns:1fr 1fr}}
+.card-obra{display:block;width:100%;border:0;background:var(--card);border-radius:var(--raio);padding:8px;text-align:left;box-shadow:var(--sombra);transition:transform .15s}
+.card-obra:active{transform:scale(.985)}
+.card-capa{position:relative;height:168px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#e3e6ee,#cfd5e1);display:grid;place-items:center;color:#9aa3b5}
+.card-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card-capa > svg{width:46px;height:46px}
+.card-capa .pill{position:absolute;top:10px;left:10px}
+.card-info{display:flex;align-items:center;gap:10px;padding:12px 8px 6px}
+.card-info .txt{flex:1;min-width:0}
+.card-info .nome{font-size:18px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-info .meta{color:var(--cinza);font-size:14px;margin-top:3px;display:flex;gap:12px;align-items:center}
+.card-info .meta span{display:inline-flex;align-items:center;gap:5px}
+.card-info .meta svg{width:15px;height:15px}
+.card-info .seta{width:34px;height:34px;border-radius:50%;background:var(--fundo);display:grid;place-items:center;color:var(--cinza)}
+.card-info .seta svg{width:18px;height:18px}
+.pend{color:var(--laranja)!important;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 10px 5px 9px;border-radius:999px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-andamento{color:var(--azul)} .st-concluida{color:var(--verde)}
+.vazio{text-align:center;color:var(--cinza);padding:70px 30px;line-height:1.45}
+.vazio .bola{width:84px;height:84px;border-radius:28px;background:#fff;box-shadow:var(--sombra);display:grid;place-items:center;margin:0 auto 16px;color:var(--laranja)}
+.vazio .bola svg{width:38px;height:38px}
+.vazio b{display:block;color:var(--tinta);font-size:19px;margin-bottom:6px}
+
+/* Botão flutuante (pílula) */
+.fab{position:fixed;right:18px;bottom:calc(20px + var(--baixo));height:58px;padding:0 24px 0 20px;border-radius:29px;border:0;
+  background:linear-gradient(135deg,var(--laranja2),var(--laranja));color:#fff;display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;
+  box-shadow:0 10px 26px rgba(255,122,26,.42);z-index:15}
+.fab svg{width:24px;height:24px}
+.fab:active{transform:scale(.96)}
+
+/* Tela da obra */
+.flutua{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(var(--topo) + 10px) 14px 10px;pointer-events:none}
+.flutua > *{pointer-events:auto}
+.flutua .titulo-sel{flex:1;text-align:center;font-weight:700;font-size:16px;padding:10px 14px;border-radius:999px}
+.hero{position:relative;height:330px;background:linear-gradient(135deg,#1e293b,#475569) center/cover no-repeat;border-radius:0 0 30px 30px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,transparent 30%,transparent 45%,rgba(0,0,0,.72) 100%)}
+.hero-txt{position:absolute;left:20px;right:20px;bottom:22px;z-index:1;color:#fff}
+.hero-txt h1{margin:10px 0 4px;font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.1}
+.hero-txt p{margin:0;opacity:.88;font-size:15px}
+.secao{margin:18px 16px 0}
+.dia{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.dia h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.2px}
+.dia h2 small{color:var(--cinza);font-weight:500;font-size:14px;margin-left:6px}
+.dia > span{color:var(--cinza2);font-size:13px;font-weight:600}
+.dia.laranja h2{color:var(--laranja)}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(min-width:600px){.grade{grid-template-columns:repeat(5,1fr)}}
+.cel{position:relative;aspect-ratio:1;background:#e3e6ec;border:0;padding:0;overflow:hidden;border-radius:14px;transition:transform .15s}
+.cel:active{transform:scale(.96)}
+.cel img{width:100%;height:100%;object-fit:cover;display:block}
+.cel .marca{position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:12px;border:2px solid #fff;background:rgba(0,0,0,.2);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.cel.sel{transform:scale(.92)}
+.cel.sel .marca{background:var(--laranja)}
+.cel.sel .marca::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.cel .selo{position:absolute;left:6px;bottom:6px;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:9px;padding:4px;display:flex}
+.cel .selo svg{width:13px;height:13px}
+.espaco{height:calc(130px + var(--baixo))}
+
+/* Barra de seleção */
+.barra-sel{position:fixed;left:16px;right:16px;bottom:calc(16px + var(--baixo));z-index:25;display:flex;gap:10px;align-items:center;padding:8px;border-radius:24px;
+  background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 10px 30px rgba(15,23,42,.18)}
+.barra-sel span{flex:1}
+.btn{border:0;border-radius:16px;padding:13px 18px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center;background:var(--tinta);color:#fff}
+.btn svg{width:20px;height:20px}
+.btn.sec{background:#eef0f4;color:var(--tinta)}
+.btn.perigo{background:#ffe4e9;color:var(--vermelho)}
+.btn.lar{background:linear-gradient(135deg,var(--laranja2),var(--laranja))}
+.btn:disabled{opacity:.4}
+
+/* Folhas (menus e perguntas) */
+.fundo-modal{position:fixed;inset:0;background:rgba(15,23,42,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:surge .15s}
+.folha{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:10px 18px calc(18px + var(--baixo));animation:sobe .22s cubic-bezier(.2,.8,.2,1)}
+.folha::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:#d5d9e1;margin:0 auto 16px}
+.folha h3{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.folha p{margin:0 0 16px;color:var(--cinza);font-size:15px;line-height:1.45}
+.folha input,.folha textarea{width:100%;border:0;background:#f1f3f6;border-radius:14px;padding:14px;font-size:16px;font-family:inherit;outline:none;margin-bottom:16px;color:var(--tinta)}
+.folha input:focus,.folha textarea:focus{box-shadow:0 0 0 2px var(--laranja)}
+.folha .acoes{display:flex;gap:10px}
+.folha .acoes .btn{flex:1}
+.grupo{background:#f3f4f7;border-radius:18px;overflow:hidden}
+.opcao{display:flex;gap:14px;align-items:center;width:100%;border:0;background:none;padding:15px 16px;font-size:16px;font-weight:500;text-align:left;border-bottom:1px solid #e6e8ed}
+.opcao:last-child{border-bottom:0}
+.opcao:active{background:#e9ebf0}
+.opcao .ico{width:34px;height:34px;border-radius:11px;background:#fff;display:grid;place-items:center;color:var(--tinta2);flex:none}
+.opcao svg{width:19px;height:19px}
+.opcao.perigo{color:var(--vermelho)} .opcao.perigo .ico{color:var(--vermelho)}
+
+/* Visualizador */
+.viewer{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column;color:#fff;animation:surge .15s}
+.viewer .vtopo{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(var(--topo) + 10px) 14px 10px}
+.viewer .vtopo .info{flex:1;text-align:center;font-size:14px;font-weight:600;line-height:1.3}
+.viewer .vtopo small{color:rgba(255,255,255,.65);font-weight:500}
+.viewer .palco{flex:1;position:relative;display:grid;place-items:center;overflow:hidden}
+.viewer .palco img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-select:none}
+.viewer .seta{position:absolute;top:50%;transform:translateY(-50%);display:none}
+@media(hover:hover){.viewer .seta{display:grid}}
+.viewer .seta.esq{left:14px}.viewer .seta.dir{right:14px}
+.viewer .rodape{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 14px calc(14px + var(--baixo))}
+.viewer .legenda{margin:0 4px 12px;font-size:15px;line-height:1.4;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.viewer .vbaixo{display:flex;justify-content:space-around;padding:6px;border-radius:24px}
+.viewer .vbaixo button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:8px 6px;min-width:64px;border-radius:16px}
+.viewer .vbaixo button:active{background:rgba(255,255,255,.12)}
+.viewer .vbaixo svg{width:22px;height:22px}
+.viewer .vbaixo button.perigo{color:#ff9aa9}
+
+/* Login */
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;color:#fff;
+  background:radial-gradient(circle at 20% 10%,#334155 0%,transparent 55%),radial-gradient(circle at 90% 90%,rgba(255,122,26,.35) 0%,transparent 50%),#0f172a}
+.login img{width:104px;height:104px;border-radius:28px;margin-bottom:22px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.login h1{margin:0 0 10px;font-size:32px;font-weight:800;letter-spacing:-.6px}
+.login p{opacity:.78;max-width:320px;line-height:1.5;margin:0 0 30px}
+.login .btn{background:#fff;color:#1f1f1f;padding:15px 24px;font-size:16px;border-radius:18px}
+.login .erro{margin-top:18px;background:rgba(255,255,255,.1);padding:12px 16px;border-radius:14px;font-size:14px;max-width:340px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--baixo));transform:translateX(-50%);background:rgba(15,23,42,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;
+  padding:12px 18px;border-radius:16px;font-size:15px;font-weight:500;z-index:60;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:surge .2s}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="camada"></div>
+<input type="file" id="inCamera" accept="image/*" capture="environment" hidden>
+<input type="file" id="inGaleria" accept="image/*" multiple hidden>
+<input type="file" id="inImportar" accept=".json,application/json" hidden>
+<script src="config.js"></script>
+<script>
+'use strict';
+/* =========================================================================
+   Fotos de Obras — app web que guarda as fotos das obras no Google Drive.
+   Estrutura no Drive:  Fotos de Obras / <Obra> / <AAAA-MM-DD> / foto.jpg
+   ========================================================================= */
+
+const CFG = window.FOTOS_CONFIG || {};
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const API = 'https://www.googleapis.com/drive/v3/';
+const CAMPOS_FOTO = 'id,name,mimeType,description,thumbnailLink,appProperties,createdTime';
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=' + encodeURIComponent(CAMPOS_FOTO);
+const PASTA = 'application/vnd.google-apps.folder';
+
+const S = {
+  obras: [], fotos: [], fila: [],
+  view: { tela: 'obras' },          // {tela:'obras'} ou {tela:'obra', id}
+  filtro: 'todas', busca: '', mostrarBusca: false,
+  carregando: false, raiz: null, pastasDia: {},
+  selecao: null,                    // Set de ids quando estiver selecionando
+  viewer: null,                     // {ids:[], i}
+  erroLogin: null
+};
+
+/* ---------------------------- Ícones ---------------------------------- */
+const I = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const IC = {
+  voltar: I('<path d="M15 18l-6-6 6-6"/>'),
+  busca: I('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'),
+  atualizar: I('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>'),
+  mais: I('<path d="M12 5v14M5 12h14"/>', 'stroke-width="2.6"'),
+  camera: I('<path d="M3 8a2 2 0 0 1 2-2h2.2l1.5-2h6.6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/>'),
+  galeria: I('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="M21 15l-5-5L5 21"/>'),
+  menu: I('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>'),
+  fechar: I('<path d="M18 6L6 18M6 6l12 12"/>'),
+  compartilhar: I('<path d="M12 3v13"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'),
+  lixo: I('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>'),
+  editar: I('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  estrela: I('<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'),
+  check: I('<path d="M20 6L9 17l-5-5"/>'),
+  relogio: I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  calendario: I('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),
+  foto: I('<path d="M3 8a2 2 0 0 1 2-2h2.2l1.5-2h6.6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>'),
+  predio: I('<path d="M4 21V5l8-3v19"/><path d="M12 9l8 3v9"/><path d="M2 21h20"/><path d="M7 8h2M7 12h2M7 16h2M15 14h2M15 17h2"/>'),
+  drive: I('<path d="M8 3h8l6 10-4 7H6l-4-7z"/><path d="M8 3l6 10H2"/><path d="M16 3l-6 10 4 7"/>'),
+  selecionar: I('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/>'),
+  sair: I('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
+  nuvem: I('<path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>'),
+  esq: I('<path d="M15 18l-6-6 6-6"/>'),
+  dir: I('<path d="M9 18l6-6-6-6"/>')
+};
+
+/* ---------------------------- Utilitários ------------------------------ */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const dataBR = iso => { if (!iso) return ''; const [a, m, d] = iso.slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
+const horaBR = iso => iso && iso.length >= 16 ? iso.slice(11, 16) : '';
+const diaSemana = iso => { const [a, m, d] = iso.slice(0, 10).split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long' }); };
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+function toast(msg, ms = 2600) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+
+/* ------------------------- Login no Google ------------------------------ */
+class ErroAuth extends Error { constructor() { super('Precisa entrar no Google'); } }
+
+const Auth = {
+  configurado: () => !!CFG.clientId && !CFG.clientId.startsWith('COLE'),
+  token() {
+    try {
+      const t = JSON.parse(localStorage.getItem('fo_tok'));
+      if (t && t.exp > Date.now() + 60000) return t.access;
+    } catch (e) { }
+    return null;
+  },
+  jaEntrou: () => !!localStorage.getItem('fo_email'),
+  entrar(silencioso = false) {
+    if (!Auth.configurado()) { toast('Falta colar o Client ID do Google no arquivo config.js.'); return; }
+    const state = novoId();
+    localStorage.setItem('fo_state', state);
+    localStorage.setItem('fo_volta', JSON.stringify(S.view));
+    if (silencioso) localStorage.setItem('fo_silencioso', String(Date.now()));
+    const p = new URLSearchParams({
+      client_id: CFG.clientId,
+      redirect_uri: location.origin + location.pathname,
+      response_type: 'token',
+      scope: SCOPE,
+      include_granted_scopes: 'true',
+      state
+    });
+    const email = localStorage.getItem('fo_email');
+    if (email) p.set('login_hint', email);
+    if (silencioso) p.set('prompt', 'none');
+    location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p;
+  },
+  // Lê a resposta do Google quando ele devolve pra cá (#access_token=...)
+  lerRetorno() {
+    const h = location.hash;
+    if (!h.includes('access_token=') && !h.includes('error=')) return;
+    const p = new URLSearchParams(h.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    try { const v = JSON.parse(localStorage.getItem('fo_volta')); if (v && v.tela) S.view = v; } catch (e) { }
+    localStorage.removeItem('fo_volta');
+    if (p.get('state') !== localStorage.getItem('fo_state')) return;
+    localStorage.removeItem('fo_state');
+    if (p.get('access_token')) {
+      localStorage.setItem('fo_tok', JSON.stringify({
+        access: p.get('access_token'),
+        exp: Date.now() + Number(p.get('expires_in') || 3600) * 1000
+      }));
+    } else {
+      S.erroLogin = p.get('error');
+    }
+  },
+  podeSilencioso() {
+    const ult = Number(localStorage.getItem('fo_silencioso') || 0);
+    return Date.now() - ult > 3 * 60 * 1000; // evita ficar em loop
+  },
+  sair() {
+    ['fo_tok', 'fo_email', 'fo_raiz', 'fo_cache'].forEach(k => localStorage.removeItem(k));
+    S.obras = []; S.fotos = []; S.raiz = null; S.pastasDia = {};
+    S.view = { tela: 'obras' };
+    render();
+  }
+};
+
+/* --------------------------- Google Drive ------------------------------- */
+async function api(caminho, { method = 'GET', body, headers = {}, raw = false } = {}) {
+  const tok = Auth.token();
+  if (!tok) throw new ErroAuth();
+  const url = caminho.startsWith('http') ? caminho : API + caminho;
+  const r = await fetch(url, { method, body, headers: { ...headers, Authorization: 'Bearer ' + tok } });
+  if (r.status === 401) { localStorage.removeItem('fo_tok'); render(); throw new ErroAuth(); }
+  if (!r.ok) {
+    let msg = 'erro ' + r.status;
+    try { msg = (await r.json()).error.message; } catch (e) { }
+    throw new Error('Google Drive: ' + msg);
+  }
+  if (raw) return r;
+  return r.status === 204 ? null : r.json();
+}
+const comJSON = (obj, method = 'POST') => ({ method, body: JSON.stringify(obj), headers: { 'Content-Type': 'application/json' } });
+const qProp = v => `appProperties has { key='fo' and value='${v}' } and trashed=false`;
+
+async function listarTudo(q, campos) {
+  const out = [];
+  let pagina = '';
+  do {
+    const p = new URLSearchParams({ q, fields: `nextPageToken,files(${campos})`, pageSize: '1000', spaces: 'drive' });
+    if (pagina) p.set('pageToken', pagina);
+    const r = await api('files?' + p);
+    out.push(...(r.files || []));
+    pagina = r.nextPageToken || '';
+  } while (pagina);
+  return out;
+}
+
+const fotoDoDrive = f => ({
+  id: f.id,
+  nome: f.name,
+  obraId: f.appProperties?.obra,
+  data: f.appProperties?.data || (f.createdTime || '').slice(0, 19),
+  legenda: f.description || '',
+  thumb: f.thumbnailLink || null,
+  tipo: f.mimeType,
+  origem: f.appProperties?.fila || ''
+});
+const obraDoDrive = o => ({
+  id: o.id,
+  nome: o.name,
+  status: o.appProperties?.status || 'andamento',
+  capa: o.appProperties?.capa || null,
+  criado: (o.createdTime || '').slice(0, 19)
+});
+
+const Drive = {
+  async raiz() {
+    if (S.raiz) return S.raiz;
+    const r = await listarTudo(qProp('raiz'), 'id');
+    S.raiz = r.length ? r[0].id
+      : (await api('files?fields=id', comJSON({ name: 'Fotos de Obras', mimeType: PASTA, appProperties: { fo: 'raiz' } }))).id;
+    localStorage.setItem('fo_raiz', S.raiz);
+    return S.raiz;
+  },
+  async carregar() {
+    const [obras, fotos] = await Promise.all([
+      listarTudo(qProp('obra'), 'id,name,appProperties,createdTime'),
+      listarTudo(qProp('foto'), CAMPOS_FOTO)
+    ]);
+    return { obras: obras.map(obraDoDrive), fotos: fotos.map(fotoDoDrive) };
+  },
+  async criarObra(nome) {
+    const raiz = await this.raiz();
+    const o = await api('files?fields=id,name,appProperties,createdTime',
+      comJSON({ name: nome, mimeType: PASTA, parents: [raiz], appProperties: { fo: 'obra', status: 'andamento' } }));
+    return obraDoDrive(o);
+  },
+  async atualizarObra(id, { nome, status, capa }) {
+    const corpo = {};
+    if (nome) corpo.name = nome;
+    const ap = {};
+    if (status) ap.status = status;
+    if (capa !== undefined) ap.capa = capa;
+    if (Object.keys(ap).length) corpo.appProperties = ap;
+    await api(`files/${id}?fields=id`, comJSON(corpo, 'PATCH'));
+  },
+  async lixeira(id) {
+    await api(`files/${id}?fields=id`, comJSON({ trashed: true }, 'PATCH'));
+  },
+  async legenda(id, texto) {
+    await api(`files/${id}?fields=id`, comJSON({ description: texto }, 'PATCH'));
+  },
+  async pastaDia(obraId, dia) {
+    const k = obraId + '|' + dia;
+    if (S.pastasDia[k]) return S.pastasDia[k];
+    const q = `'${obraId}' in parents and name='${dia}' and mimeType='${PASTA}' and trashed=false`;
+    const r = await listarTudo(q, 'id');
+    const id = r.length ? r[0].id : (await api('files?fields=id', comJSON({ name: dia, mimeType: PASTA, parents: [obraId] }))).id;
+    S.pastasDia[k] = id;
+    return id;
+  },
+  async acharPorFila(filaId) {
+    const q = `appProperties has { key='fila' and value='${filaId}' } and trashed=false`;
+    const r = await listarTudo(q, CAMPOS_FOTO);
+    return r.length ? fotoDoDrive(r[0]) : null;
+  },
+  async enviarFoto(item, blob, origem) {
+    const pasta = await this.pastaDia(item.obraId, item.data.slice(0, 10));
+    const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace('+xml', '');
+    const nome = item.data.replace('T', '_').replace(/:/g, '-') + '_' + item.id.slice(-4) + '.' + ext;
+    const meta = { name: nome, parents: [pasta], appProperties: { fo: 'foto', obra: item.obraId, data: item.data, fila: origem || item.id } };
+    if (item.legenda) meta.description = item.legenda;
+    const fd = new FormData();
+    fd.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+    fd.append('file', blob, nome);
+    return fotoDoDrive(await api(UPLOAD, { method: 'POST', body: fd }));
+  },
+  async original(id) {
+    const r = await api(`files/${id}?alt=media`, { raw: true });
+    return r.blob();
+  }
+};
+
+/* ------------- Fila de envio (funciona sem internet) -------------------- */
+const DB = {
+  db: null,
+  abrir() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((ok, falha) => {
+      const r = indexedDB.open('fotos-obras', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('fila', { keyPath: 'id' });
+      r.onsuccess = () => { this.db = r.result; ok(this.db); };
+      r.onerror = () => falha(r.error);
+    });
+  },
+  async op(modo, fn) {
+    const db = await this.abrir();
+    return new Promise((ok, falha) => {
+      const tx = db.transaction('fila', modo);
+      const req = fn(tx.objectStore('fila'));
+      tx.oncomplete = () => ok(req ? req.result : undefined);
+      tx.onerror = () => falha(tx.error);
+    });
+  },
+  todos() { return this.op('readonly', st => st.getAll()); },
+  pegar(id) { return this.op('readonly', st => st.get(id)); },
+  guardar(item) { return this.op('readwrite', st => st.put(item)); },
+  tirar(id) { return this.op('readwrite', st => st.delete(id)); }
+};
+const semArquivo = ({ buf, ...resto }) => resto;
+const previas = new Map();   // id da fila / id da foto -> URL local da imagem
+
+async function previaDaFila(id) {
+  if (previas.has(id)) return previas.get(id);
+  const item = await DB.pegar(id);
+  if (!item) return null;
+  const url = URL.createObjectURL(new Blob([item.buf], { type: item.tipo }));
+  previas.set(id, url);
+  return url;
+}
+
+let enviando = false;
+async function processarFila() {
+  if (enviando || !S.fila.length || !navigator.onLine || !Auth.token()) { render(); return; }
+  enviando = true; render();
+  try {
+    const itens = [...S.fila].sort((a, b) => a.criado - b.criado);
+    for (const meta of itens) {
+      const item = await DB.pegar(meta.id);
+      if (!item) { S.fila = S.fila.filter(f => f.id !== meta.id); continue; }
+      try {
+        let foto = item.tentativas ? await Drive.acharPorFila(item.id) : null;
+        if (!foto) {
+          item.tentativas = (item.tentativas || 0) + 1;
+          await DB.guardar(item);
+          foto = await Drive.enviarFoto(item, new Blob([item.buf], { type: item.tipo }));
+        }
+        if (previas.has(item.id)) previas.set(foto.id, previas.get(item.id)); // mostra a prévia até o Drive gerar a miniatura
+        S.fotos = S.fotos.filter(f => f.id !== foto.id).concat(foto);
+        await DB.tirar(item.id);
+        S.fila = S.fila.filter(f => f.id !== item.id);
+        salvarCache();
+        render();
+      } catch (e) {
+        if (e instanceof ErroAuth) break;
+        console.warn(e);
+        if (navigator.onLine) toast('Não consegui enviar uma foto agora. Vou tentar de novo daqui a pouco.');
+        break;
+      }
+    }
+  } finally {
+    enviando = false;
+    render();
+  }
+}
+
+/* ------------- Data da foto (lê o EXIF do JPEG) ------------------------- */
+async function dataDaFoto(file) {
+  try {
+    const buf = await file.slice(0, 256 * 1024).arrayBuffer();
+    const v = new DataView(buf);
+    if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+    let off = 2;
+    while (off + 4 <= v.byteLength) {
+      const marca = v.getUint16(off);
+      if ((marca & 0xFF00) !== 0xFF00) break;
+      const tam = v.getUint16(off + 2);
+      if (marca === 0xFFE1 && off + 10 <= v.byteLength && v.getUint32(off + 4) === 0x45786966) {
+        return lerTiff(v, off + 10);
+      }
+      off += 2 + tam;
+    }
+  } catch (e) { }
+  return null;
+}
+function lerTiff(v, base) {
+  const le = v.getUint16(base) === 0x4949;
+  const u16 = o => v.getUint16(o, le), u32 = o => v.getUint32(o, le);
+  const texto = (o, n) => { let s = ''; for (let i = 0; i < n && o + i < v.byteLength; i++) s += String.fromCharCode(v.getUint8(o + i)); return s; };
+  const lerIfd = (ifd, alvo) => {
+    if (ifd + 2 > v.byteLength) return {};
+    const n = u16(ifd), achou = {};
+    for (let i = 0; i < n; i++) {
+      const e = ifd + 2 + i * 12;
+      if (e + 12 > v.byteLength) break;
+      const tag = u16(e);
+      if (alvo.includes(tag)) achou[tag] = u32(e + 8);
+    }
+    return achou;
+  };
+  const ifd0 = lerIfd(base + u32(base + 4), [0x8769, 0x0132]);
+  let bruto = null;
+  if (ifd0[0x8769]) {
+    const exif = lerIfd(base + ifd0[0x8769], [0x9003]);
+    if (exif[0x9003]) bruto = texto(base + exif[0x9003], 19);
+  }
+  if (!bruto && ifd0[0x0132]) bruto = texto(base + ifd0[0x0132], 19);
+  const m = bruto && bruto.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+  if (!m || m[1] === '0000') return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+}
+
+async function adicionarArquivos(lista, daCamera) {
+  const obra = obraAtual();
+  if (!obra || !lista.length) return;
+  let n = 0;
+  for (const file of lista) {
+    if (!file.type.startsWith('image/') && !/\.(jpe?g|png|heic|heif)$/i.test(file.name)) continue;
+    const data = (await dataDaFoto(file)) || (daCamera ? new Date() : new Date(file.lastModified || Date.now()));
+    const item = {
+      id: novoId(), obraId: obra.id, data: isoLocal(data), tipo: file.type || 'image/jpeg',
+      criado: Date.now(), legenda: '', buf: await file.arrayBuffer()
+    };
+    await DB.guardar(item);
+    previas.set(item.id, URL.createObjectURL(file));
+    S.fila.push(semArquivo(item));
+    n++;
+  }
+  if (!n) return;
+  render();
+  if (!navigator.onLine) toast(`${plural(n, 'foto guardada', 'fotos guardadas')}. Envio quando voltar a internet.`);
+  else if (!Auth.token()) toast(`${plural(n, 'foto guardada', 'fotos guardadas')}. Entre no Google pra enviar.`);
+  processarFila();
+}
+
+/* ------------------------- Dados e cache -------------------------------- */
+function salvarCache() {
+  try { localStorage.setItem('fo_cache', JSON.stringify({ obras: S.obras, fotos: S.fotos })); } catch (e) { }
+}
+
+async function atualizar() {
+  if (!Auth.token() || !navigator.onLine || S.carregando) { render(); return; }
+  S.carregando = true; render();
+  try {
+    if (!localStorage.getItem('fo_email')) {
+      const a = await api('about?fields=user(emailAddress)');
+      localStorage.setItem('fo_email', a.user.emailAddress);
+    }
+    await Drive.raiz();
+    const d = await Drive.carregar();
+    S.obras = d.obras; S.fotos = d.fotos;
+    salvarCache();
+  } catch (e) {
+    if (!(e instanceof ErroAuth)) toast(e.message, 4000);
+  }
+  S.carregando = false;
+  render();
+  processarFila();
+}
+
+const obraAtual = () => S.view.tela === 'obra' ? S.obras.find(o => o.id === S.view.id) : null;
+const fotosDaObra = id => S.fotos.filter(f => f.obraId === id).sort((a, b) => b.data.localeCompare(a.data));
+const filaDaObra = id => S.fila.filter(f => f.obraId === id).sort((a, b) => b.data.localeCompare(a.data));
+
+function resumo(o) {
+  const fotos = fotosDaObra(o.id);
+  const capa = (o.capa && fotos.find(f => f.id === o.capa)) || fotos.find(f => f.thumb || previas.has(f.id)) || null;
+  return { qtd: fotos.length, ultima: fotos[0]?.data || null, capa, pend: S.fila.filter(f => f.obraId === o.id).length };
+}
+
+/* ------------------------- Miniaturas ----------------------------------- */
+const tamThumb = (link, px) => link ? link.replace(/=s\d+(-c)?$/, '=s' + px) : null;
+function imgFoto(f, px = 400) {
+  if (previas.has(f.id)) return `<img src="${previas.get(f.id)}" alt="">`;
+  if (f.thumb) return `<img loading="lazy" src="${esc(tamThumb(f.thumb, px))}" data-falha="${f.id}" alt="">`;
+  return `<img loading="lazy" data-original="${f.id}" alt="">`;
+}
+
+// Se a miniatura do Google falhar (ou ainda não existir), baixa a foto original (no máximo 3 por vez)
+const filaThumb = []; let baixandoThumb = 0;
+function pedirOriginal(img, id) {
+  filaThumb.push({ img, id }); proximoThumb();
+}
+async function proximoThumb() {
+  if (baixandoThumb >= 3 || !filaThumb.length) return;
+  const { img, id } = filaThumb.shift();
+  if (!img.isConnected) { proximoThumb(); return; }
+  baixandoThumb++;
+  try {
+    if (!previas.has(id)) previas.set(id, URL.createObjectURL(await Drive.original(id)));
+    img.src = previas.get(id);
+  } catch (e) { }
+  baixandoThumb--;
+  proximoThumb();
+}
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img.tagName === 'IMG' && img.dataset.falha) {
+    const id = img.dataset.falha; delete img.dataset.falha;
+    pedirOriginal(img, id);
+  }
+}, true);
+function carregarOriginaisPendentes(raiz) {
+  raiz.querySelectorAll('img[data-original]').forEach(img => {
+    const id = img.dataset.original; delete img.dataset.original;
+    pedirOriginal(img, id);
+  });
+  raiz.querySelectorAll('img[data-fila]').forEach(async img => {
+    const url = await previaDaFila(img.dataset.fila);
+    if (url) img.src = url;
+  });
+}
+
+/* ------------------------- Janelas (modais) ----------------------------- */
+function abrirFolha(html, aoMontar, fixo = false) {
+  const camada = $('#camada');
+  const fundo = document.createElement('div');
+  fundo.className = 'fundo-modal';
+  fundo.innerHTML = `<div class="folha">${html}</div>`;
+  camada.appendChild(fundo);
+  const fechar = () => fundo.remove();
+  fundo.addEventListener('click', e => { if (e.target === fundo && !fixo) { fechar(); fundo.dispatchEvent(new Event('cancelar')); } });
+  aoMontar && aoMontar(fundo, fechar);
+  return fundo;
+}
+function perguntar(titulo, valor = '', { placeholder = '', botao = 'Salvar', texto = '', multi = false } = {}) {
+  return new Promise(ok => {
+    const campo = multi
+      ? `<textarea rows="3" placeholder="${esc(placeholder)}">${esc(valor)}</textarea>`
+      : `<input type="text" value="${esc(valor)}" placeholder="${esc(placeholder)}" enterkeyhint="done">`;
+    abrirFolha(`<h3>${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}${campo}
+      <div class="acoes"><button class="btn sec" data-r="0">Cancelar</button><button class="btn lar" data-r="1">${esc(botao)}</button></div>`,
+      (fundo, fechar) => {
+        const inp = fundo.querySelector('input,textarea');
+        setTimeout(() => { inp.focus(); if (inp.select) inp.select(); }, 60);
+        const fim = r => { fechar(); ok(r ? inp.value.trim() : null); };
+        fundo.addEventListener('cancelar', () => ok(null));
+        fundo.querySelector('[data-r="0"]').onclick = () => fim(false);
+        fundo.querySelector('[data-r="1"]').onclick = () => fim(true);
+        if (!multi) inp.addEventListener('keydown', e => { if (e.key === 'Enter') fim(true); });
+      });
+  });
+}
+function confirmar(titulo, texto, botao = 'Excluir') {
+  return new Promise(ok => {
+    abrirFolha(`<h3>${esc(titulo)}</h3><p>${esc(texto)}</p>
+      <div class="acoes"><button class="btn sec" data-r="0">Cancelar</button><button class="btn perigo" data-r="1">${esc(botao)}</button></div>`,
+      (fundo, fechar) => {
+        fundo.addEventListener('cancelar', () => ok(false));
+        fundo.querySelector('[data-r="0"]').onclick = () => { fechar(); ok(false); };
+        fundo.querySelector('[data-r="1"]').onclick = () => { fechar(); ok(true); };
+      });
+  });
+}
+function menu(opcoes) {
+  return new Promise(ok => {
+    abrirFolha(`<div class="grupo">${opcoes.map((o, i) => `<button class="opcao ${o.perigo ? 'perigo' : ''}" data-i="${i}"><span class="ico">${IC[o.icone] || ''}</span>${esc(o.texto)}</button>`).join('')}</div>`,
+      (fundo, fechar) => {
+        fundo.addEventListener('cancelar', () => ok(null));
+        fundo.querySelectorAll('.opcao').forEach(b => b.onclick = () => { fechar(); ok(opcoes[+b.dataset.i].valor); });
+      });
+  });
+}
+
+/* ------------------------- Telas ---------------------------------------- */
+function render() {
+  const app = $('#app');
+  if (!Auth.token() && !Auth.jaEntrou() && !S.obras.length) {
+    app.innerHTML = telaLogin();
+  } else if (S.view.tela === 'obra' && obraAtual()) {
+    app.innerHTML = telaObra(obraAtual());
+  } else {
+    if (S.view.tela !== 'obras') S.view = { tela: 'obras' };
+    app.innerHTML = telaObras();
+  }
+  const busca = $('#campoBusca');
+  if (busca && S.focarBusca) { busca.focus(); S.focarBusca = false; }
+  carregarOriginaisPendentes(app);
+  if (S.viewer) renderViewer();
+}
+
+function telaLogin() {
+  const erro = S.erroLogin ? `<div class="erro">Não deu pra entrar (${esc(S.erroLogin)}). Tenta de novo.</div>` : '';
+  const semConfig = !Auth.configurado() ? `<div class="erro">Falta configurar o Client ID do Google no arquivo config.js.</div>` : '';
+  return `<div class="login">
+    <img src="icon-192.png" alt="">
+    <h1>Fotos de Obras</h1>
+    <p>As fotos ficam guardadas no seu Google Drive, na pasta <b>Fotos de Obras</b>, separadas por obra e por data.</p>
+    <button class="btn" data-acao="entrar">
+      <svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+      Entrar com Google</button>
+    ${erro}${semConfig}
+  </div>`;
+}
+
+function avisos() {
+  const out = [];
+  const pend = S.fila.length;
+  if (!navigator.onLine) {
+    out.push(`<div class="aviso cinza">${IC.nuvem}<span>Sem internet. ${pend ? plural(pend, 'foto vai', 'fotos vão') + ' subir quando a conexão voltar.' : 'Mostrando o que já estava salvo.'}</span></div>`);
+  } else if (!Auth.token()) {
+    out.push(`<div class="aviso">${IC.relogio}<span>${pend ? plural(pend, 'foto esperando', 'fotos esperando') + ' envio. ' : ''}Entre no Google pra sincronizar.</span><button data-acao="entrar">Entrar</button></div>`);
+  } else if (pend) {
+    out.push(`<div class="aviso azul">${IC.nuvem}<span>Enviando ${plural(pend, 'foto', 'fotos')} pro Drive…</span></div>`);
+  }
+  return out.join('');
+}
+
+function telaObras() {
+  const termo = S.busca.trim().toLowerCase();
+  const lista = S.obras
+    .filter(o => S.filtro === 'todas' || o.status === S.filtro)
+    .filter(o => !termo || o.nome.toLowerCase().includes(termo))
+    .map(o => ({ o, r: resumo(o) }))
+    .sort((a, b) => (b.r.ultima || b.o.criado || '').localeCompare(a.r.ultima || a.o.criado || ''));
+
+  const linhas = lista.map(({ o, r }) => `
+    <button class="card-obra" data-acao="abrir" data-id="${o.id}">
+      <div class="card-capa">${r.capa ? imgFoto(r.capa, 800) : IC.predio}
+        <span class="pill st-${o.status}">${o.status === 'concluida' ? 'Concluída' : 'Em andamento'}</span>
+      </div>
+      <div class="card-info">
+        <div class="txt">
+          <div class="nome">${esc(o.nome)}</div>
+          <div class="meta">
+            <span>${IC.calendario}${r.ultima ? dataBR(r.ultima) : 'Sem fotos'}</span>
+            <span>${IC.foto}${r.qtd}</span>
+            ${r.pend ? `<span class="pend">${IC.relogio}${r.pend}</span>` : ''}
+          </div>
+        </div>
+        <span class="seta">${IC.dir}</span>
+      </div>
+    </button>`).join('');
+
+  const vazio = S.obras.length
+    ? `<div class="vazio">Nenhuma obra encontrada.</div>`
+    : `<div class="vazio"><div class="bola">${IC.predio}</div><b>${S.carregando ? 'Carregando suas obras…' : 'Nenhuma obra ainda'}</b>${S.carregando ? '' : 'Toque em “Nova obra” pra cadastrar a primeira.'}</div>`;
+
+  const conta = v => S.obras.filter(o => v === 'todas' || o.status === v).length;
+  let hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  hoje = hoje.charAt(0).toUpperCase() + hoje.slice(1);
+
+  return `
+    <header class="cab">
+      <div class="cab-linha">
+        <div><small>${hoje}</small><h1>Obras</h1></div>
+        <div class="cab-acoes">
+          <button class="ic ${S.carregando || enviando ? 'girando' : ''}" data-acao="atualizar" aria-label="Atualizar">${IC.atualizar}</button>
+          <button class="ic" data-acao="buscar" aria-label="Buscar">${IC.busca}</button>
+          <button class="ic" data-acao="menu-geral" aria-label="Mais opções">${IC.menu}</button>
+        </div>
+      </div>
+      ${S.mostrarBusca ? `<div class="busca">${IC.busca}<input id="campoBusca" type="search" placeholder="Buscar obra" value="${esc(S.busca)}"></div>` : ''}
+      <div class="segmento">
+        ${[['todas', 'Todas'], ['andamento', 'Andamento'], ['concluida', 'Concluídas']].map(([v, t]) =>
+          `<button class="${S.filtro === v ? 'ativo' : ''}" data-acao="filtro" data-v="${v}">${t}<b>${conta(v)}</b></button>`).join('')}
+      </div>
+    </header>
+    ${avisos()}
+    <div class="lista">${linhas || vazio}</div>
+    <button class="fab" data-acao="nova-obra">${IC.mais}Nova obra</button>`;
+}
+
+function telaObra(o) {
+  const fotos = fotosDaObra(o.id);
+  const fila = filaDaObra(o.id);
+  const r = resumo(o);
+  const sel = S.selecao;
+  const dias = new Map();
+  fotos.forEach(f => { const d = f.data.slice(0, 10); if (!dias.has(d)) dias.set(d, []); dias.get(d).push(f); });
+
+  const capaUrl = r.capa ? (previas.get(r.capa.id) || tamThumb(r.capa.thumb, 1000)) : null;
+  const cel = f => `<button class="cel ${sel && sel.has(f.id) ? 'sel' : ''}" data-acao="foto" data-id="${f.id}">
+      ${imgFoto(f)}${f.legenda ? `<span class="selo">${IC.editar}</span>` : ''}${sel ? '<span class="marca"></span>' : ''}</button>`;
+  const celFila = f => `<div class="cel"><img data-fila="${f.id}" alt=""><span class="selo">${IC.relogio}</span></div>`;
+
+  let corpo = '';
+  if (fila.length) {
+    corpo += `<section class="secao"><div class="dia laranja"><h2>Aguardando envio</h2><span>${plural(fila.length, 'foto', 'fotos')}</span></div>
+      <div class="grade">${fila.map(celFila).join('')}</div></section>`;
+  }
+  for (const [d, lista] of dias) {
+    corpo += `<section class="secao"><div class="dia"><h2>${dataBR(d)}<small>${diaSemana(d)}</small></h2><span>${plural(lista.length, 'foto', 'fotos')}</span></div>
+      <div class="grade">${lista.map(cel).join('')}</div></section>`;
+  }
+  if (!fotos.length && !fila.length) {
+    corpo = `<div class="vazio"><div class="bola">${IC.camera}</div><b>Nenhuma foto ainda</b>Toque em “Foto” pra registrar a primeira visita dessa obra.</div>`;
+  }
+
+  const topo = sel
+    ? `<div class="flutua">
+         <button class="ic vidro claro" data-acao="sair-selecao" aria-label="Cancelar">${IC.fechar}</button>
+         <div class="titulo-sel vidro claro">${sel.size ? plural(sel.size, 'selecionada', 'selecionadas') : 'Toque nas fotos'}</div>
+         <button class="ic vidro claro" data-acao="selecionar-dia-todas" aria-label="Selecionar todas">${IC.selecionar}</button>
+       </div>`
+    : `<div class="flutua">
+         <button class="ic vidro" data-acao="voltar" aria-label="Voltar">${IC.voltar}</button>
+         <button class="ic vidro" data-acao="menu-obra" aria-label="Mais opções">${IC.menu}</button>
+       </div>`;
+
+  return `${topo}
+    <div class="hero" style="${capaUrl ? `background-image:url('${esc(capaUrl)}')` : ''}">
+      <div class="hero-txt">
+        <span class="pill st-${o.status}">${o.status === 'concluida' ? 'Concluída' : 'Em andamento'}</span>
+        <h1>${esc(o.nome)}</h1>
+        <p>${plural(fotos.length, 'foto', 'fotos')} · ${plural(dias.size, 'dia de registro', 'dias de registro')}</p>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    ${avisos()}
+    ${corpo}
+    <div class="espaco"></div>
+    ${sel
+      ? `<div class="barra-sel">
+           <button class="btn perigo" data-acao="excluir-sel" ${sel.size ? '' : 'disabled'}>${IC.lixo}</button>
+           <span></span>
+           <button class="btn lar" data-acao="compartilhar-sel" ${sel.size ? '' : 'disabled'}>${IC.compartilhar}Compartilhar</button>
+         </div>`
+      : `<button class="fab" data-acao="adicionar-foto">${IC.camera}Foto</button>`}`;
+}
+
+/* ------------------------- Visualizador --------------------------------- */
+function abrirViewer(id) {
+  const o = obraAtual();
+  const ids = fotosDaObra(o.id).map(f => f.id);
+  S.viewer = { ids, i: Math.max(0, ids.indexOf(id)) };
+  renderViewer();
+}
+function fecharViewer() {
+  S.viewer = null;
+  $('#viewer')?.remove();
+}
+function renderViewer() {
+  const v = S.viewer;
+  if (!v || !v.ids.length) { fecharViewer(); return; }
+  v.i = Math.min(v.i, v.ids.length - 1);
+  const f = S.fotos.find(x => x.id === v.ids[v.i]);
+  if (!f) { v.ids.splice(v.i, 1); renderViewer(); return; }
+  let el = $('#viewer');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'viewer'; el.className = 'viewer';
+    document.body.appendChild(el);
+    let x0 = null, y0 = null;
+    el.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) passarFoto(dx < 0 ? 1 : -1);
+      else if (dy > 110 && Math.abs(dy) > Math.abs(dx) * 1.5) fecharViewer();
+    });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) acaoViewer(b.dataset.v); });
+  }
+  const src = previas.get(f.id) || (f.thumb ? tamThumb(f.thumb, 2000) : '');
+  el.innerHTML = `
+    <div class="vtopo">
+      <button class="ic vidro" data-v="fechar" aria-label="Fechar">${IC.fechar}</button>
+      <div class="info">${dataBR(f.data)} · ${horaBR(f.data)}<br><small>${v.i + 1} de ${v.ids.length}</small></div>
+      <span style="width:40px"></span>
+    </div>
+    <div class="palco">
+      <img id="vimg" src="${esc(src)}" alt="">
+      ${v.i > 0 ? `<button class="ic vidro seta esq" data-v="ant">${IC.esq}</button>` : ''}
+      ${v.i < v.ids.length - 1 ? `<button class="ic vidro seta dir" data-v="prox">${IC.dir}</button>` : ''}
+    </div>
+    <div class="rodape">
+      ${f.legenda ? `<div class="legenda">${esc(f.legenda)}</div>` : ''}
+      <div class="vbaixo vidro">
+        <button data-v="legenda">${IC.editar}Legenda</button>
+        <button data-v="compartilhar">${IC.compartilhar}Enviar</button>
+        <button data-v="capa">${IC.estrela}Capa</button>
+        <button data-v="excluir" class="perigo">${IC.lixo}Excluir</button>
+      </div>
+    </div>`;
+  const img = $('#vimg');
+  if (!src) pedirOriginal(img, f.id);
+  else img.onerror = () => { img.onerror = null; pedirOriginal(img, f.id); };
+  // já vai baixando o original pra o "Enviar" ser instantâneo
+  baixarOriginal(f.id).catch(() => { });
+}
+function passarFoto(d) {
+  const v = S.viewer; if (!v) return;
+  const n = v.i + d;
+  if (n < 0 || n >= v.ids.length) return;
+  v.i = n; renderViewer();
+}
+
+const originais = new Map();
+function baixarOriginal(id) {
+  if (!originais.has(id)) {
+    const p = Drive.original(id).catch(e => { originais.delete(id); throw e; });
+    originais.set(id, p);
+    if (originais.size > 25) originais.delete(originais.keys().next().value);
+  }
+  return originais.get(id);
+}
+
+async function enviarArquivos(files) {
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Não deu pra abrir o compartilhamento.'); }
+  } else {
+    files.forEach(file => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file); a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+}
+const arquivoDe = (f, blob) => new File([blob], f.nome || 'foto.jpg', { type: blob.type || f.tipo || 'image/jpeg' });
+
+async function acaoViewer(acao) {
+  const v = S.viewer;
+  const f = v && S.fotos.find(x => x.id === v.ids[v.i]);
+  if (acao === 'fechar') return fecharViewer();
+  if (acao === 'ant') return passarFoto(-1);
+  if (acao === 'prox') return passarFoto(1);
+  if (!f) return;
+  try {
+    if (acao === 'legenda') {
+      const t = await perguntar('Legenda da foto', f.legenda, { placeholder: 'Ex.: Armação da laje antes da concretagem', multi: true });
+      if (t === null) return;
+      await Drive.legenda(f.id, t);
+      f.legenda = t; salvarCache(); render();
+      toast('Legenda salva.');
+    } else if (acao === 'compartilhar') {
+      const blob = await baixarOriginal(f.id);
+      await enviarArquivos([arquivoDe(f, blob)]);
+    } else if (acao === 'capa') {
+      const o = obraAtual();
+      await Drive.atualizarObra(o.id, { capa: f.id });
+      o.capa = f.id; salvarCache(); render();
+      toast('Essa foto agora é a capa da obra.');
+    } else if (acao === 'excluir') {
+      if (!await confirmar('Excluir foto?', 'Ela vai pra lixeira do seu Google Drive (dá pra recuperar por 30 dias).')) return;
+      await Drive.lixeira(f.id);
+      S.fotos = S.fotos.filter(x => x.id !== f.id);
+      v.ids = v.ids.filter(id => id !== f.id);
+      salvarCache(); render();
+      toast('Foto excluída.');
+    }
+  } catch (e) {
+    if (e instanceof ErroAuth) toast('Entre no Google de novo pra fazer isso.');
+    else toast(e.message, 4000);
+  }
+}
+
+/* ------------------------- Ações ---------------------------------------- */
+async function acao(nome, el) {
+  const o = obraAtual();
+  try {
+    switch (nome) {
+      case 'entrar': Auth.entrar(false); break;
+      case 'atualizar': await atualizar(); break;
+      case 'buscar':
+        S.mostrarBusca = !S.mostrarBusca;
+        if (!S.mostrarBusca) S.busca = ''; else S.focarBusca = true;
+        render(); break;
+      case 'filtro': S.filtro = el.dataset.v; render(); break;
+      case 'abrir':
+        S.view = { tela: 'obra', id: el.dataset.id }; S.selecao = null;
+        render(); window.scrollTo(0, 0);
+        history.pushState({ obra: el.dataset.id }, '');
+        break;
+      case 'voltar': S.view = { tela: 'obras' }; S.selecao = null; render(); break;
+      case 'nova-obra': {
+        exigirLogin();
+        const nome = await perguntar('Nova obra', '', { placeholder: 'Ex.: Residência Silva', botao: 'Criar' });
+        if (!nome) return;
+        const nova = await Drive.criarObra(nome);
+        S.obras.push(nova); salvarCache();
+        S.view = { tela: 'obra', id: nova.id };
+        history.pushState({ obra: nova.id }, '');
+        render(); window.scrollTo(0, 0);
+        break;
+      }
+      case 'menu-geral': {
+        const email = localStorage.getItem('fo_email');
+        const r = await menu([
+          { texto: 'Abrir pasta no Google Drive', icone: 'drive', valor: 'drive' },
+          { texto: 'Importar fotos do Diário de Obra', icone: 'galeria', valor: 'importar' },
+          { texto: email ? `Sair (${email})` : 'Entrar no Google', icone: 'sair', valor: email ? 'sair' : 'entrar' }
+        ]);
+        if (r === 'drive') abrirDrive(S.raiz);
+        if (r === 'importar') { exigirLogin(); $('#inImportar').click(); }
+        if (r === 'entrar') Auth.entrar(false);
+        if (r === 'sair' && await confirmar('Sair da conta?', 'As fotos continuam no seu Drive. Só desconecta o app.', 'Sair')) Auth.sair();
+        break;
+      }
+      case 'menu-obra': {
+        const r = await menu([
+          { texto: 'Selecionar fotos', icone: 'selecionar', valor: 'sel' },
+          { texto: o.status === 'concluida' ? 'Marcar como em andamento' : 'Marcar como concluída', icone: 'check', valor: 'status' },
+          { texto: 'Renomear obra', icone: 'editar', valor: 'renomear' },
+          { texto: 'Abrir pasta no Google Drive', icone: 'drive', valor: 'drive' },
+          { texto: 'Excluir obra', icone: 'lixo', valor: 'excluir', perigo: true }
+        ]);
+        if (r === 'sel') { S.selecao = new Set(); render(); }
+        if (r === 'status') {
+          const novo = o.status === 'concluida' ? 'andamento' : 'concluida';
+          await Drive.atualizarObra(o.id, { status: novo });
+          o.status = novo; salvarCache(); render();
+        }
+        if (r === 'renomear') {
+          const nome = await perguntar('Renomear obra', o.nome);
+          if (nome && nome !== o.nome) { await Drive.atualizarObra(o.id, { nome }); o.nome = nome; salvarCache(); render(); }
+        }
+        if (r === 'drive') abrirDrive(o.id);
+        if (r === 'excluir') {
+          const qtd = fotosDaObra(o.id).length;
+          if (!await confirmar(`Excluir "${o.nome}"?`, `A pasta da obra e ${plural(qtd, 'foto', 'fotos')} vão pra lixeira do Google Drive (dá pra recuperar por 30 dias).`)) return;
+          await Drive.lixeira(o.id);
+          S.obras = S.obras.filter(x => x.id !== o.id);
+          S.fotos = S.fotos.filter(f => f.obraId !== o.id);
+          salvarCache(); S.view = { tela: 'obras' }; render();
+          toast('Obra excluída.');
+        }
+        break;
+      }
+      case 'adicionar-foto': {
+        const r = await menu([
+          { texto: 'Tirar foto', icone: 'camera', valor: 'camera' },
+          { texto: 'Escolher da galeria', icone: 'galeria', valor: 'galeria' }
+        ]);
+        if (r === 'camera') $('#inCamera').click();
+        if (r === 'galeria') $('#inGaleria').click();
+        break;
+      }
+      case 'foto': {
+        const id = el.dataset.id;
+        if (S.selecao) {
+          S.selecao.has(id) ? S.selecao.delete(id) : S.selecao.add(id);
+          render();
+        } else abrirViewer(id);
+        break;
+      }
+      case 'sair-selecao': S.selecao = null; render(); break;
+      case 'selecionar-dia-todas': {
+        const todas = fotosDaObra(o.id).map(f => f.id);
+        S.selecao = S.selecao.size === todas.length ? new Set() : new Set(todas);
+        render(); break;
+      }
+      case 'excluir-sel': {
+        const ids = [...S.selecao];
+        if (!await confirmar(`Excluir ${plural(ids.length, 'foto', 'fotos')}?`, 'Elas vão pra lixeira do seu Google Drive (dá pra recuperar por 30 dias).')) return;
+        for (const id of ids) { await Drive.lixeira(id); S.fotos = S.fotos.filter(f => f.id !== id); }
+        S.selecao = null; salvarCache(); render();
+        toast('Fotos excluídas.');
+        break;
+      }
+      case 'compartilhar-sel': await compartilharSelecao(); break;
+    }
+  } catch (e) {
+    if (e instanceof ErroAuth) toast('Entre no Google pra fazer isso.');
+    else toast(e.message, 4000);
+  }
+}
+
+function exigirLogin() {
+  if (!Auth.token()) {
+    if (navigator.onLine) Auth.entrar(false);
+    throw new ErroAuth();
+  }
+}
+function abrirDrive(id) {
+  if (!id) { toast('A pasta ainda não foi criada.'); return; }
+  window.open('https://drive.google.com/drive/folders/' + id, '_blank');
+}
+
+// O iPhone só deixa abrir o "Compartilhar" logo depois de um toque,
+// então primeiro baixa as fotos e depois mostra um botão "Enviar".
+async function compartilharSelecao() {
+  const fotos = S.fotos.filter(f => S.selecao.has(f.id));
+  if (!fotos.length) return;
+  let cancelado = false, pronto = null;
+  const fundo = abrirFolha(`<h3>Preparando ${plural(fotos.length, 'foto', 'fotos')}</h3><p id="progresso">Baixando 0 de ${fotos.length}…</p>
+    <div class="acoes"><button class="btn sec" data-r="0">Cancelar</button><button class="btn lar" data-r="1" disabled>${IC.compartilhar}Enviar</button></div>`,
+    (f, fechar) => {
+      f.addEventListener('cancelar', () => { cancelado = true; });
+      f.querySelector('[data-r="0"]').onclick = () => { cancelado = true; fechar(); };
+      f.querySelector('[data-r="1"]').onclick = () => { fechar(); enviarArquivos(pronto); };
+    });
+  const arquivos = [];
+  for (const [i, f] of fotos.entries()) {
+    if (cancelado) return;
+    arquivos.push(arquivoDe(f, await baixarOriginal(f.id)));
+    const p = fundo.querySelector('#progresso'); if (p) p.textContent = `Baixando ${i + 1} de ${fotos.length}…`;
+  }
+  if (cancelado) return;
+  pronto = arquivos;
+  fundo.querySelector('#progresso').textContent = 'Pronto! Toque em Enviar pra mandar no WhatsApp, e-mail etc.';
+  fundo.querySelector('[data-r="1"]').disabled = false;
+}
+
+/* ------------------------- Eventos -------------------------------------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-acao]');
+  if (el && $('#app').contains(el)) acao(el.dataset.acao, el);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'campoBusca') {
+    S.busca = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const c = $('#campoBusca'); c.focus(); c.setSelectionRange(pos, pos);
+  }
+});
+$('#inCamera').addEventListener('change', e => { adicionarArquivos([...e.target.files], true); e.target.value = ''; });
+$('#inGaleria').addEventListener('change', e => { adicionarArquivos([...e.target.files], false); e.target.value = ''; });
+$('#inImportar').addEventListener('change', async e => {
+  const arq = e.target.files[0]; e.target.value = '';
+  if (!arq) return;
+  try { await importarDiario(JSON.parse(await arq.text())); }
+  catch (err) { toast(err instanceof ErroAuth ? 'Entre no Google primeiro.' : 'Não consegui ler esse arquivo: ' + err.message, 4000); }
+});
+
+/* ------------- Importação das fotos do Diário de Obra ------------------- */
+// O arquivo tem: { emp, rel: { idRelatorio: { o: obra, oid, d: 'dd/mm/aaaa', n, a: [arquivos] } } }
+async function importarDiario(m) {
+  if (!m || !m.rel || !m.emp) throw new Error('não parece ser a lista do Diário de Obra');
+  const base = 'https://diariodeobra2.blob.core.windows.net/relatorios-foto/';
+  const feitas = new Set(S.fotos.map(f => f.origem).filter(Boolean));
+  const tarefas = [];
+  for (const [relId, r] of Object.entries(m.rel)) {
+    const [d, me, a] = (r.d || '').split('/');
+    if (!a) continue;
+    r.a.forEach((arq, i) => {
+      const origem = 'ddo:' + arq;
+      if (feitas.has(origem)) return;
+      const seg = 8 * 3600 + i;  // mantém a ordem das fotos do relatório
+      const hora = `${pad(Math.floor(seg / 3600))}:${pad(Math.floor(seg / 60) % 60)}:${pad(seg % 60)}`;
+      tarefas.push({ obra: r.o.trim(), url: `${base}${m.emp}/${r.oid}/${relId}/${arq}`, data: `${a}-${me}-${d}T${hora}`, origem });
+    });
+  }
+  const obrasNomes = [...new Set(tarefas.map(t => t.obra))];
+  const total = Object.values(m.rel).reduce((s, r) => s + r.a.length, 0);
+  if (!tarefas.length) { toast('Todas as fotos do Diário de Obra já estão no app. 👍', 3500); return; }
+
+  const ok = await confirmar('Importar do Diário de Obra',
+    `${plural(tarefas.length, 'foto', 'fotos')} de ${plural(obrasNomes.length, 'obra', 'obras')} vão pro seu Google Drive` +
+    (total > tarefas.length ? ` (${total - tarefas.length} já tinham sido importadas)` : '') +
+    '. Pode demorar um pouco: deixe esta tela aberta até terminar. Se fechar, é só importar de novo que ele continua de onde parou.', 'Começar');
+  if (!ok) return;
+
+  let parar = false, feito = 0, falhas = 0;
+  const fundo = abrirFolha(`<h3>Importando fotos</h3><p id="impTxt">Preparando…</p>
+    <div style="height:10px;background:#eef0f4;border-radius:6px;overflow:hidden;margin-bottom:16px"><div id="impBarra" style="height:100%;width:0;background:linear-gradient(90deg,var(--laranja2),var(--laranja));transition:width .3s"></div></div>
+    <div class="acoes"><button class="btn sec" data-r="0">Parar</button></div>`,
+    (f, fechar) => { f.querySelector('[data-r="0"]').onclick = () => { parar = true; fechar(); }; }, true);
+  let trava = null;
+  try { trava = await navigator.wakeLock?.request('screen'); } catch (e) { }
+  const mostrar = () => {
+    const t = fundo.querySelector('#impTxt'); if (!t) return;
+    t.textContent = `${feito} de ${tarefas.length} fotos enviadas${falhas ? ` · ${falhas} com erro` : ''}`;
+    fundo.querySelector('#impBarra').style.width = (100 * (feito + falhas) / tarefas.length) + '%';
+  };
+
+  // cria (ou reaproveita) as obras
+  const obraPorNome = {};
+  for (const nome of obrasNomes) {
+    let o = S.obras.find(x => x.nome.trim().toLowerCase() === nome.toLowerCase());
+    if (!o) {
+      o = await Drive.criarObra(nome);
+      await Drive.atualizarObra(o.id, { status: 'concluida' });
+      o.status = 'concluida';
+      S.obras.push(o);
+    }
+    obraPorNome[nome] = o;
+  }
+  salvarCache();
+
+  let i = 0;
+  const trabalhador = async () => {
+    while (!parar && i < tarefas.length) {
+      const t = tarefas[i++];
+      try {
+        const r = await fetch(t.url);
+        if (!r.ok) throw new Error('download ' + r.status);
+        const blob = new Blob([await r.blob()], { type: 'image/jpeg' });
+        const item = { id: t.origem.replace(/[^\w]/g, ''), obraId: obraPorNome[t.obra].id, data: t.data, legenda: '' };
+        const foto = await Drive.enviarFoto({ ...item, id: item.id }, blob, t.origem);
+        S.fotos.push(foto);
+        feito++;
+      } catch (e) {
+        if (e instanceof ErroAuth) { parar = true; toast('O acesso ao Google expirou. Entre de novo e importe outra vez: ele continua de onde parou.', 6000); }
+        else { falhas++; console.warn(t.url, e); }
+      }
+      mostrar();
+      if ((feito + falhas) % 25 === 0) salvarCache();
+    }
+  };
+  await Promise.all([trabalhador(), trabalhador(), trabalhador()]);
+  try { await trava?.release(); } catch (e) { }
+  salvarCache(); render();
+  if (fundo.isConnected) fundo.remove();
+  if (!parar) toast(falhas ? `Pronto! ${feito} fotos importadas, ${falhas} deram erro (importe de novo pra tentar essas).` : `Pronto! ${feito} fotos importadas. 🎉`, 6000);
+}
+
+window.addEventListener('popstate', () => {
+  if (S.viewer) { fecharViewer(); if (S.view.tela === 'obra') history.pushState({ obra: S.view.id }, ''); return; }
+  S.view = { tela: 'obras' }; S.selecao = null; render();
+});
+window.addEventListener('online', () => { render(); atualizar(); });
+window.addEventListener('offline', render);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') processarFila(); });
+document.addEventListener('keydown', e => {
+  if (!S.viewer || $('.fundo-modal')) return;
+  if (e.key === 'ArrowLeft') passarFoto(-1);
+  if (e.key === 'ArrowRight') passarFoto(1);
+  if (e.key === 'Escape') fecharViewer();
+});
+setInterval(() => { if (S.fila.length) processarFila(); }, 30000);
+
+/* ------------------------- Início --------------------------------------- */
+async function iniciar() {
+  Auth.lerRetorno();
+  try {
+    const c = JSON.parse(localStorage.getItem('fo_cache'));
+    if (c) { S.obras = c.obras || []; S.fotos = c.fotos || []; }
+  } catch (e) { }
+  S.raiz = localStorage.getItem('fo_raiz');
+  try { S.fila = (await DB.todos()).map(semArquivo); } catch (e) { S.fila = []; }
+  if (S.view.tela === 'obra') history.pushState({ obra: S.view.id }, '');
+  render();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  if (Auth.token()) { await atualizar(); return; }
+  // Já entrou antes: renova o acesso sem pedir nada (o Google devolve direto pra cá)
+  if (Auth.jaEntrou() && navigator.onLine && !S.erroLogin && Auth.podeSilencioso() && Auth.configurado()) Auth.entrar(true);
+}
+iniciar();
+</script>
+</body>
+</html>
