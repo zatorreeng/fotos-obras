@@ -1167,7 +1167,7 @@ $('#inImportar').addEventListener('change', async e => {
 // O arquivo tem: { emp, rel: { idRelatorio: { o: obra, oid, d: 'dd/mm/aaaa', n, a: [arquivos] } } }
 async function importarDiario(m) {
   if (!m || !m.rel || !m.emp) throw new Error('não parece ser a lista do Diário de Obra');
-  const base = 'https://diariodeobra2.blob.core.windows.net/relatorios-foto/';
+  const base = 'https://cdndiariodeobra.azureedge.net/relatorios-foto/';  // o CDN deixa baixar a partir do app
   const feitas = new Set(S.fotos.map(f => f.origem).filter(Boolean));
   const tarefas = [];
   for (const [relId, r] of Object.entries(m.rel)) {
