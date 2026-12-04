@@ -149,6 +149,37 @@ svg{display:block}
 .opcao svg{width:19px;height:19px}
 .opcao.perigo{color:var(--vermelho)} .opcao.perigo .ico{color:var(--vermelho)}
 
+/* Abas Fotos | Documentos */
+.abas{display:flex;background:#e6e8ee;border-radius:14px;padding:3px;margin:0 16px 4px}
+.abas button{flex:1;border:0;background:none;border-radius:11px;padding:9px 4px;font-size:15px;font-weight:600;color:var(--cinza)}
+.abas button.ativo{background:#fff;color:var(--tinta);box-shadow:0 1px 4px rgba(15,23,42,.1)}
+.trilha{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 4px 10px;font-size:14px;color:var(--cinza)}
+.trilha button{border:0;background:none;padding:4px 6px;border-radius:8px;color:var(--azul);font-weight:600}
+.trilha button:last-child{color:var(--tinta)}
+.docs{background:#fff;border-radius:var(--raio);box-shadow:var(--sombra);overflow:hidden}
+.doc{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:12px 14px;border-bottom:1px solid var(--linha)}
+.doc:last-child{border-bottom:0}
+.doc:active{background:#f5f6f8}
+.doc .tipo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:11px;font-weight:800;letter-spacing:.3px}
+.doc .tipo svg{width:22px;height:22px}
+.t-pasta{background:#fff3e8;color:var(--laranja)} .t-pdf{background:#ffe4e6;color:#e11d48} .t-plan{background:#dcfce7;color:#15803d}
+.t-doc{background:#dbeafe;color:#1d4ed8} .t-img{background:#f3e8ff;color:#7e22ce} .t-outro{background:#eef0f4;color:var(--tinta2)}
+.doc .txt{flex:1;min-width:0}
+.doc .nome{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc .meta{font-size:13px;color:var(--cinza);margin-top:2px}
+.doc .seta{color:var(--cinza2)} .doc .seta svg{width:18px;height:18px}
+.vincular{background:#fff;border-radius:var(--raio);box-shadow:var(--sombra);padding:18px}
+.vincular h3{margin:0 0 6px;font-size:18px} .vincular p{margin:0 0 14px;color:var(--cinza);font-size:14.5px;line-height:1.45}
+.vincular .docs{box-shadow:none;border:1px solid var(--linha);margin-bottom:12px}
+.vincular input{width:100%;border:0;background:#f1f3f6;border-radius:14px;padding:13px 14px;font-size:16px;outline:none;margin-bottom:12px}
+
+.busca-docs{position:relative;margin:0 0 8px}
+.busca-docs svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--cinza2)}
+.busca-docs input{width:100%;border:0;border-radius:14px;padding:12px 14px 12px 38px;font-size:16px;outline:none;background:#e6e8ee;color:var(--tinta)}
+.res-topo{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 10px;font-size:14px;color:var(--cinza)}
+.res-topo button{border:0;background:none;color:var(--azul);font-weight:600;font-size:14px;padding:4px}
+.doc .caminho{font-size:12.5px;color:var(--laranja);margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* Visualizador */
 .viewer{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column;color:#fff;animation:surge .15s}
 .viewer .vtopo{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(var(--topo) + 10px) 14px 10px}
@@ -187,6 +218,7 @@ svg{display:block}
 <input type="file" id="inCamera" accept="image/*" capture="environment" hidden>
 <input type="file" id="inGaleria" accept="image/*" multiple hidden>
 <input type="file" id="inImportar" accept=".json,application/json" hidden>
+<input type="file" id="inDoc" multiple hidden>
 <script src="config.js"></script>
 <script>
 'use strict';
@@ -196,7 +228,7 @@ svg{display:block}
    ========================================================================= */
 
 const CFG = window.FOTOS_CONFIG || {};
-const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const SCOPE = 'https://www.googleapis.com/auth/drive';  // lê as pastas das obras e envia arquivos pra elas
 const API = 'https://www.googleapis.com/drive/v3/';
 const CAMPOS_FOTO = 'id,name,mimeType,description,thumbnailLink,appProperties,createdTime';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=' + encodeURIComponent(CAMPOS_FOTO);
@@ -237,6 +269,12 @@ const IC = {
   sair: I('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>'),
   nuvem: I('<path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>'),
   esq: I('<path d="M15 18l-6-6 6-6"/>'),
+  pasta: I('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  arquivo: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),
+  enviar: I('<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/>'),
+  baixar: I('<path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>'),
+  abrir: I('<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  link: I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
   dir: I('<path d="M9 18l6-6-6-6"/>')
 };
 
@@ -267,7 +305,8 @@ const Auth = {
   token() {
     try {
       const t = JSON.parse(localStorage.getItem('fo_tok'));
-      if (t && t.exp > Date.now() + 60000) return t.access;
+      // token antigo (só fotos) não serve pra aba Documentos: pede login de novo
+      if (t && t.exp > Date.now() + 60000 && (t.scope || '').split(' ').includes(SCOPE)) return t.access;
     } catch (e) { }
     return null;
   },
@@ -304,6 +343,7 @@ const Auth = {
     if (p.get('access_token')) {
       localStorage.setItem('fo_tok', JSON.stringify({
         access: p.get('access_token'),
+        scope: p.get('scope') || '',
         exp: Date.now() + Number(p.get('expires_in') || 3600) * 1000
       }));
     } else {
@@ -368,6 +408,7 @@ const obraDoDrive = o => ({
   nome: o.name,
   status: o.appProperties?.status || 'andamento',
   capa: o.appProperties?.capa || null,
+  pasta: o.appProperties?.pasta || null,
   criado: (o.createdTime || '').slice(0, 19)
 });
 
@@ -393,12 +434,13 @@ const Drive = {
       comJSON({ name: nome, mimeType: PASTA, parents: [raiz], appProperties: { fo: 'obra', status: 'andamento' } }));
     return obraDoDrive(o);
   },
-  async atualizarObra(id, { nome, status, capa }) {
+  async atualizarObra(id, { nome, status, capa, pasta }) {
     const corpo = {};
     if (nome) corpo.name = nome;
     const ap = {};
     if (status) ap.status = status;
     if (capa !== undefined) ap.capa = capa;
+    if (pasta !== undefined) ap.pasta = pasta;
     if (Object.keys(ap).length) corpo.appProperties = ap;
     await api(`files/${id}?fields=id`, comJSON(corpo, 'PATCH'));
   },
@@ -846,6 +888,13 @@ function telaObra(o) {
          <button class="ic vidro" data-acao="menu-obra" aria-label="Mais opções">${IC.menu}</button>
        </div>`;
 
+  const aba = S.aba === 'docs' ? 'docs' : 'fotos';
+  if (aba === 'docs') corpo = telaDocs(o);
+  const abas = sel ? '' : `<div class="abas">
+      <button class="${aba === 'fotos' ? 'ativo' : ''}" data-acao="aba" data-v="fotos">Fotos</button>
+      <button class="${aba === 'docs' ? 'ativo' : ''}" data-acao="aba" data-v="docs">Documentos</button>
+    </div>`;
+
   return `${topo}
     <div class="hero" style="${capaUrl ? `background-image:url('${esc(capaUrl)}')` : ''}">
       <div class="hero-txt">
@@ -855,6 +904,7 @@ function telaObra(o) {
       </div>
     </div>
     <div style="height:14px"></div>
+    ${abas}
     ${avisos()}
     ${corpo}
     <div class="espaco"></div>
@@ -864,7 +914,227 @@ function telaObra(o) {
            <span></span>
            <button class="btn lar" data-acao="compartilhar-sel" ${sel.size ? '' : 'disabled'}>${IC.compartilhar}Compartilhar</button>
          </div>`
-      : `<button class="fab" data-acao="adicionar-foto">${IC.camera}Foto</button>`}`;
+      : aba === 'docs'
+        ? (o.pasta ? `<button class="fab" data-acao="enviar-doc">${IC.enviar}Enviar arquivo</button>` : '')
+        : `<button class="fab" data-acao="adicionar-foto">${IC.camera}Foto</button>`}`;
+}
+
+/* ------------------------- Documentos da obra --------------------------- */
+// S.docs = { obraId, trilha:[{id,nome}], itens:[], carregando, erro, sugestoes, busca }
+const TIPOS_GOOGLE = {
+  'application/vnd.google-apps.document': { ext: 'pdf', mime: 'application/pdf', rotulo: 'Documento Google' },
+  'application/vnd.google-apps.spreadsheet': { ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', rotulo: 'Planilha Google' },
+  'application/vnd.google-apps.presentation': { ext: 'pdf', mime: 'application/pdf', rotulo: 'Apresentação Google' },
+  'application/vnd.google-apps.drawing': { ext: 'pdf', mime: 'application/pdf', rotulo: 'Desenho Google' }
+};
+const CAMPOS_DOC = 'id,name,mimeType,size,modifiedTime,webViewLink,parents,appProperties';
+const ehPasta = it => it.mimeType === PASTA;
+function tipoDoc(it) {
+  const m = it.mimeType || '', n = (it.name || '').toLowerCase();
+  if (ehPasta(it)) return ['t-pasta', IC.pasta];
+  if (m.includes('pdf') || n.endsWith('.pdf')) return ['t-pdf', 'PDF'];
+  if (m.includes('spreadsheet') || m.includes('excel') || /\.(xlsx?|csv)$/.test(n)) return ['t-plan', 'XLS'];
+  if (m.includes('document') || m.includes('word') || /\.docx?$/.test(n)) return ['t-doc', 'DOC'];
+  if (m.startsWith('image/')) return ['t-img', 'IMG'];
+  if (/\.(dwg|dxf)$/.test(n)) return ['t-outro', 'DWG'];
+  return ['t-outro', IC.arquivo];
+}
+const tamanhoBR = b => !b ? '' : b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+const semAcento = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function telaDocs(o) {
+  const d = S.docs && S.docs.obraId === o.id ? S.docs : null;
+  if (!o.pasta) return telaVincular(o, d);
+  if (!d || !d.trilha.length) {
+    if (!d || !d.iniciando) {
+      S.docs = { obraId: o.id, trilha: [], itens: [], iniciando: true };
+      setTimeout(() => abrirPastaDocs(o, o.pasta, null));
+    }
+    return `<section class="secao"><div class="vazio">Carregando documentos…</div></section>`;
+  }
+  const trilha = d.trilha.map((t, i) => `${i ? '<span>›</span>' : ''}<button data-acao="docs-trilha" data-i="${i}">${esc(t.nome)}</button>`).join('');
+  const pq = d.pesquisa;
+  const campo = `<div class="busca-docs">${IC.busca}<input id="buscaDocs" type="search" placeholder="Pesquisar (ex.: número da nota)" value="${esc(pq?.termo || '')}" enterkeyhint="search"></div>`;
+  if (pq) {
+    let res;
+    if (pq.carregando) res = `<div class="vazio">Procurando em todas as pastas da obra…</div>`;
+    else if (pq.erro) res = `<div class="vazio"><b>Não consegui pesquisar</b>${esc(pq.erro)}</div>`;
+    else if (!pq.resultados.length) res = `<div class="vazio"><div class="bola">${IC.busca}</div><b>Nada encontrado</b>Nenhum arquivo dessa obra tem “${esc(pq.termo)}” no nome ou no texto.</div>`;
+    else res = `<div class="docs">${pq.resultados.map(it => {
+        const [cls, ic] = tipoDoc(it);
+        return `<button class="doc" data-acao="docs-arquivo" data-id="${it.id}">
+          <span class="tipo ${cls}">${ic}</span>
+          <span class="txt"><div class="nome">${esc(it.name)}</div><div class="caminho">📁 ${esc((it.caminho.length > 1 ? it.caminho.slice(1) : it.caminho).map(c => c.nome).join(' › '))}</div></span>
+          <span class="seta">${IC.menu}</span></button>`;
+      }).join('')}</div>`;
+    const qtd = pq.carregando || pq.erro ? '' : plural(pq.resultados.length, 'arquivo encontrado', 'arquivos encontrados');
+    return `<section class="secao">${campo}<div class="res-topo"><span>${qtd}</span><button data-acao="docs-limpar">Limpar pesquisa</button></div>${res}</section>`;
+  }
+  let lista;
+  if (d.carregando) lista = `<div class="vazio">Carregando…</div>`;
+  else if (d.erro) lista = `<div class="vazio"><b>Não consegui abrir a pasta</b>${esc(d.erro)}</div>`;
+  else if (!d.itens.length) lista = `<div class="vazio"><div class="bola">${IC.pasta}</div><b>Pasta vazia</b>Toque em “Enviar arquivo” pra colocar algo aqui.</div>`;
+  else lista = `<div class="docs">${d.itens.map(it => {
+      const [cls, ic] = tipoDoc(it);
+      const meta = ehPasta(it) ? 'Pasta' : [dataBR((it.modifiedTime || '').slice(0, 10)), tamanhoBR(+it.size), TIPOS_GOOGLE[it.mimeType]?.rotulo].filter(Boolean).join(' · ');
+      return `<button class="doc" data-acao="${ehPasta(it) ? 'docs-entrar' : 'docs-arquivo'}" data-id="${it.id}">
+        <span class="tipo ${cls}">${ic}</span>
+        <span class="txt"><div class="nome">${esc(it.name)}</div><div class="meta">${meta}</div></span>
+        <span class="seta">${ehPasta(it) ? IC.dir : IC.menu}</span></button>`;
+    }).join('')}</div>`;
+  return `<section class="secao">${campo}<div class="trilha">${trilha}</div>${lista}</section>`;
+}
+
+// Mapa de todas as pastas da obra (id -> caminho desde a pasta da obra)
+async function arvoreDaObra(o) {
+  S.arvores = S.arvores || {};
+  const ja = S.arvores[o.pasta];
+  if (ja && Date.now() - ja.em < 5 * 60 * 1000) return ja.mapa;
+  const nomeRaiz = (S.docs?.trilha?.[0]?.id === o.pasta && S.docs.trilha[0].nome) || 'Pasta da obra';
+  const mapa = new Map([[o.pasta, [{ id: o.pasta, nome: nomeRaiz }]]]);
+  let nivel = [o.pasta];
+  for (let prof = 0; nivel.length && prof < 8; prof++) {
+    const pais = nivel;
+    const filhos = await Promise.all(pais.map(id => listarTudo(`'${id}' in parents and mimeType='${PASTA}' and trashed=false`, 'id,name,parents')));
+    nivel = [];
+    filhos.forEach((lista, i) => lista.forEach(f => {
+      if (mapa.has(f.id)) return;
+      mapa.set(f.id, [...(mapa.get(pais[i]) || mapa.get(o.pasta)), { id: f.id, nome: f.name }]);
+      nivel.push(f.id);
+    }));
+  }
+  S.arvores[o.pasta] = { mapa, em: Date.now() };
+  return mapa;
+}
+async function pesquisarDocs(o, termo) {
+  const d = S.docs;
+  d.pesquisa = { termo, carregando: true, resultados: [] };
+  render();
+  try {
+    const mapa = await arvoreDaObra(o);
+    const t = termo.replace(/\\/g, '').replace(/'/g, "\\'");
+    const q = `(name contains '${t}' or fullText contains '${t}') and mimeType != '${PASTA}' and trashed=false`;
+    let todos = [], pagina = '', voltas = 0;
+    do {
+      const p = new URLSearchParams({ q, fields: `nextPageToken,files(${CAMPOS_DOC})`, pageSize: '200', spaces: 'drive' });
+      if (pagina) p.set('pageToken', pagina);
+      const r = await api('files?' + p);
+      todos.push(...(r.files || []));
+      pagina = r.nextPageToken || '';
+    } while (pagina && ++voltas < 5);
+    const res = todos.filter(f => f.parents && mapa.has(f.parents[0]) && !f.appProperties?.fo)
+      .map(f => ({ ...f, caminho: mapa.get(f.parents[0]) }));
+    // nome que bate primeiro, depois os mais recentes
+    const n = semAcento(termo);
+    res.sort((a, b) => (semAcento(b.name).includes(n) - semAcento(a.name).includes(n)) || (b.modifiedTime || '').localeCompare(a.modifiedTime || ''));
+    if (d.pesquisa?.termo === termo) { d.pesquisa.resultados = res; d.pesquisa.carregando = false; }
+  } catch (e) {
+    if (d.pesquisa?.termo === termo) { d.pesquisa.erro = e instanceof ErroAuth ? 'Entre no Google de novo pra pesquisar.' : e.message; d.pesquisa.carregando = false; }
+  }
+  render();
+}
+const acharDoc = id => S.docs?.itens.find(x => x.id === id) || S.docs?.pesquisa?.resultados?.find(x => x.id === id);
+
+function telaVincular(o, d) {
+  if (!d || d.sugestoes === undefined) { S.docs = { obraId: o.id, trilha: [], itens: [], sugestoes: null }; setTimeout(() => sugerirPastas(o)); }
+  const sug = d && d.sugestoes;
+  const linhas = (lista) => `<div class="docs">${lista.map(p => `<button class="doc" data-acao="docs-vincular" data-id="${p.id}" data-nome="${esc(p.name)}">
+      <span class="tipo t-pasta">${IC.pasta}</span>
+      <span class="txt"><div class="nome">${esc(p.name)}</div><div class="meta">${esc(p.pai || '')}</div></span>
+      <span class="seta">${IC.link}</span></button>`).join('')}</div>`;
+  let corpo;
+  if (!sug) corpo = `<p>Procurando a pasta dessa obra no seu Drive…</p>`;
+  else if (sug.erro) corpo = `<p>${esc(sug.erro)}</p>`;
+  else corpo = (sug.length ? `<p>Encontrei ${sug.length === 1 ? 'esta pasta' : 'estas pastas'} no seu Drive. Toque na pasta dessa obra:</p>${linhas(sug)}`
+                           : `<p>Não achei uma pasta com esse nome. Procure pelo nome da pasta:</p>`);
+  const busca = d && d.busca;
+  return `<section class="secao"><div class="vincular">
+    <h3>Ligar à pasta da obra</h3>
+    ${corpo}
+    <input id="buscaPasta" type="search" placeholder="Buscar pasta no Drive (ex.: Angela)" value="${esc(busca?.termo || '')}" enterkeyhint="search">
+    ${busca?.resultado ? (busca.resultado.length ? linhas(busca.resultado) : '<p>Nenhuma pasta encontrada com esse nome.</p>') : ''}
+  </div></section>`;
+}
+
+async function comPais(pastas) {
+  const ids = [...new Set(pastas.flatMap(p => p.parents || []))].slice(0, 40);
+  const nomes = {};
+  await Promise.all(ids.map(async id => { try { nomes[id] = (await api(`files/${id}?fields=name`)).name; } catch (e) { } }));
+  return pastas.map(p => ({ ...p, pai: p.parents && nomes[p.parents[0]] ? 'em ' + nomes[p.parents[0]] : '' }));
+}
+async function procurarPastas(termo) {
+  const t = termo.replace(/'/g, "\\'");
+  const q = `mimeType='${PASTA}' and name contains '${t}' and trashed=false`;
+  const r = await api('files?' + new URLSearchParams({ q, fields: 'files(id,name,parents,appProperties)', pageSize: '40', spaces: 'drive' }));
+  // tira as pastas que o próprio app criou (fotos)
+  return (r.files || []).filter(p => !p.appProperties?.fo && !/^\d{4}-\d{2}-\d{2}$/.test(p.name));
+}
+async function sugerirPastas(o) {
+  try {
+    const palavras = semAcento(o.nome).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !['obra', 'obras', 'reforma', 'empreendimentos', 'empreedimentos'].includes(w));
+    const chaves = (palavras.length ? palavras : [semAcento(o.nome)]).slice(0, 3);
+    const achadas = new Map();
+    for (const c of chaves) for (const p of await procurarPastas(c)) achadas.set(p.id, p);
+    // as que têm mais palavras do nome da obra vêm primeiro
+    const nota = p => chaves.filter(c => semAcento(p.name).includes(c)).length;
+    const lista = [...achadas.values()].sort((a, b) => nota(b) - nota(a)).slice(0, 6);
+    if (S.docs.obraId === o.id) S.docs.sugestoes = await comPais(lista);
+  } catch (e) {
+    if (S.docs.obraId === o.id) S.docs.sugestoes = { erro: e instanceof ErroAuth ? 'Entre no Google de novo pra ver os documentos.' : e.message };
+  }
+  render();
+}
+async function abrirPastaDocs(o, id, nome) {
+  const d = S.docs && S.docs.obraId === o.id ? S.docs : (S.docs = { obraId: o.id, trilha: [], itens: [] });
+  d.iniciando = true;
+  if (!d.trilha.length) {
+    let n = nome;
+    if (!n) { try { n = (await api(`files/${id}?fields=name`)).name; } catch (e) { n = 'Pasta da obra'; } }
+    d.trilha = [{ id, nome: n }];
+  } else if (d.trilha[d.trilha.length - 1].id !== id) d.trilha.push({ id, nome });
+  d.carregando = true; d.erro = null; render();
+  try {
+    const itens = await listarTudo(`'${id}' in parents and trashed=false`, CAMPOS_DOC);
+    itens.sort((a, b) => (ehPasta(b) - ehPasta(a)) || a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
+    d.itens = itens;
+  } catch (e) {
+    d.erro = e instanceof ErroAuth ? 'Entre no Google de novo pra ver os documentos.' : e.message;
+    d.itens = [];
+  }
+  d.carregando = false;
+  render();
+}
+async function baixarDoc(it) {
+  const g = TIPOS_GOOGLE[it.mimeType];
+  let r, nome = it.name;
+  if (g) {
+    r = await api(`files/${it.id}/export?mimeType=${encodeURIComponent(g.mime)}`, { raw: true });
+    if (!nome.toLowerCase().endsWith('.' + g.ext)) nome += '.' + g.ext;
+  } else if (it.mimeType.startsWith('application/vnd.google-apps')) {
+    throw new Error('Esse tipo de arquivo só abre no Google Drive.');
+  } else {
+    r = await api(`files/${it.id}?alt=media`, { raw: true });
+  }
+  const blob = await r.blob();
+  return new File([blob], nome, { type: blob.type || g?.mime || it.mimeType || 'application/octet-stream' });
+}
+async function enviarDocs(lista) {
+  const d = S.docs; if (!d || !d.trilha.length) return;
+  const pasta = d.trilha[d.trilha.length - 1];
+  let ok = 0;
+  for (const [i, file] of lista.entries()) {
+    toast(`Enviando ${i + 1} de ${lista.length}: ${file.name}`, 60000);
+    try {
+      const fd = new FormData();
+      fd.append('metadata', new Blob([JSON.stringify({ name: file.name, parents: [pasta.id] })], { type: 'application/json' }));
+      fd.append('file', file, file.name);
+      await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', body: fd });
+      ok++;
+    } catch (e) { toast(e instanceof ErroAuth ? 'Entre no Google de novo pra enviar.' : 'Erro ao enviar ' + file.name, 4000); }
+  }
+  if (ok) toast(`${plural(ok, 'arquivo enviado', 'arquivos enviados')} pra “${pasta.nome}”. ✅`, 3500);
+  d.trilha.pop();
+  await abrirPastaDocs(obraAtual(), pasta.id, pasta.nome);
 }
 
 /* ------------------------- Visualizador --------------------------------- */
@@ -1007,7 +1277,7 @@ async function acao(nome, el) {
         render(); break;
       case 'filtro': S.filtro = el.dataset.v; render(); break;
       case 'abrir':
-        S.view = { tela: 'obra', id: el.dataset.id }; S.selecao = null;
+        S.view = { tela: 'obra', id: el.dataset.id }; S.selecao = null; S.aba = 'fotos'; S.docs = null;
         render(); window.scrollTo(0, 0);
         history.pushState({ obra: el.dataset.id }, '');
         break;
@@ -1041,6 +1311,7 @@ async function acao(nome, el) {
           { texto: 'Selecionar fotos', icone: 'selecionar', valor: 'sel' },
           { texto: o.status === 'concluida' ? 'Marcar como em andamento' : 'Marcar como concluída', icone: 'check', valor: 'status' },
           { texto: 'Renomear obra', icone: 'editar', valor: 'renomear' },
+          ...(o.pasta ? [{ texto: 'Trocar pasta de documentos', icone: 'link', valor: 'trocar-pasta' }] : []),
           { texto: 'Abrir pasta no Google Drive', icone: 'drive', valor: 'drive' },
           { texto: 'Excluir obra', icone: 'lixo', valor: 'excluir', perigo: true }
         ]);
@@ -1055,6 +1326,10 @@ async function acao(nome, el) {
           if (nome && nome !== o.nome) { await Drive.atualizarObra(o.id, { nome }); o.nome = nome; salvarCache(); render(); }
         }
         if (r === 'drive') abrirDrive(o.id);
+        if (r === 'trocar-pasta') {
+          await Drive.atualizarObra(o.id, { pasta: null });
+          o.pasta = null; salvarCache(); S.docs = null; S.aba = 'docs'; render();
+        }
         if (r === 'excluir') {
           const qtd = fotosDaObra(o.id).length;
           if (!await confirmar(`Excluir "${o.nome}"?`, `A pasta da obra e ${plural(qtd, 'foto', 'fotos')} vão pra lixeira do Google Drive (dá pra recuperar por 30 dias).`)) return;
@@ -1084,6 +1359,59 @@ async function acao(nome, el) {
         break;
       }
       case 'sair-selecao': S.selecao = null; render(); break;
+      case 'aba': S.aba = el.dataset.v; S.selecao = null; render(); break;
+      case 'docs-trilha': {
+        const d = S.docs, i = +el.dataset.i, alvo = d.trilha[i];
+        d.trilha = d.trilha.slice(0, i + 1);
+        d.trilha.pop();
+        await abrirPastaDocs(o, alvo.id, alvo.nome);
+        break;
+      }
+      case 'docs-entrar': {
+        const it = S.docs.itens.find(x => x.id === el.dataset.id);
+        await abrirPastaDocs(o, it.id, it.name);
+        window.scrollTo({ top: Math.min(window.scrollY, 300), behavior: 'smooth' });
+        break;
+      }
+      case 'docs-limpar': S.docs.pesquisa = null; render(); break;
+      case 'docs-arquivo': {
+        const it = acharDoc(el.dataset.id);
+        const r = await menu([
+          { texto: 'Abrir', icone: 'abrir', valor: 'abrir' },
+          { texto: 'Baixar ou enviar (WhatsApp, e-mail…)', icone: 'baixar', valor: 'baixar' },
+          ...(it.caminho ? [{ texto: 'Ir para a pasta desse arquivo', icone: 'pasta', valor: 'pasta' }] : [])
+        ]);
+        if (r === 'pasta') {
+          const cam = it.caminho;
+          S.docs.pesquisa = null;
+          S.docs.trilha = cam.slice(0, -1);
+          await abrirPastaDocs(o, cam[cam.length - 1].id, cam[cam.length - 1].nome);
+        }
+        if (r === 'abrir') window.open(it.webViewLink, '_blank');
+        if (r === 'baixar') {
+          toast('Preparando o arquivo…', 60000);
+          const file = await baixarDoc(it);
+          document.querySelectorAll('.toast').forEach(t => t.remove());
+          // o iPhone só abre o "Compartilhar" logo depois de um toque
+          abrirFolha(`<h3>${esc(file.name)}</h3><p>Pronto pra salvar ou mandar.</p>
+            <div class="acoes"><button class="btn sec" data-r="0">Fechar</button><button class="btn lar" data-r="1">${IC.compartilhar}Enviar / Salvar</button></div>`,
+            (f, fechar) => {
+              f.querySelector('[data-r="0"]').onclick = fechar;
+              f.querySelector('[data-r="1"]').onclick = () => { fechar(); enviarArquivos([file]); };
+            });
+        }
+        break;
+      }
+      case 'docs-vincular': {
+        const nome = el.dataset.nome;
+        if (!await confirmar('Ligar esta pasta?', `A obra “${o.nome}” vai mostrar os documentos da pasta “${nome}”.`, 'Ligar')) return;
+        await Drive.atualizarObra(o.id, { pasta: el.dataset.id });
+        o.pasta = el.dataset.id; salvarCache();
+        S.docs = { obraId: o.id, trilha: [], itens: [] };
+        await abrirPastaDocs(o, o.pasta, nome);
+        break;
+      }
+      case 'enviar-doc': $('#inDoc').click(); break;
       case 'selecionar-dia-todas': {
         const todas = fotosDaObra(o.id).map(f => f.id);
         S.selecao = S.selecao.size === todas.length ? new Set() : new Set(todas);
@@ -1156,6 +1484,22 @@ document.addEventListener('input', e => {
 });
 $('#inCamera').addEventListener('change', e => { adicionarArquivos([...e.target.files], true); e.target.value = ''; });
 $('#inGaleria').addEventListener('change', e => { adicionarArquivos([...e.target.files], false); e.target.value = ''; });
+$('#inDoc').addEventListener('change', e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) enviarDocs(l); });
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'buscaDocs' || e.key !== 'Enter') return;
+  const termo = e.target.value.trim(); const o = obraAtual();
+  e.target.blur();
+  if (termo.length >= 2 && o && S.docs) pesquisarDocs(o, termo);
+  else if (!termo && S.docs) { S.docs.pesquisa = null; render(); }
+});
+document.addEventListener('keydown', async e => {
+  if (e.target.id !== 'buscaPasta' || e.key !== 'Enter') return;
+  const termo = e.target.value.trim(); const o = obraAtual();
+  if (!termo || !o || !S.docs) return;
+  S.docs.busca = { termo, resultado: null }; render();
+  try { S.docs.busca.resultado = await comPais(await procurarPastas(termo)); } catch (err) { S.docs.busca.resultado = []; toast(err.message); }
+  render();
+});
 $('#inImportar').addEventListener('change', async e => {
   const arq = e.target.files[0]; e.target.value = '';
   if (!arq) return;

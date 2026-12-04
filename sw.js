@@ -1,6 +1,6 @@
 // Guarda os arquivos do app no celular pra ele abrir mesmo sem internet.
 // As fotos e o Google Drive NÃO passam por aqui.
-const VERSAO = 'fotos-obras-v3';
+const VERSAO = 'fotos-obras-v5';
 const ARQUIVOS = ['./', 'index.html', 'config.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
